@@ -45,7 +45,23 @@ body {
   width:100%;
 }
 
-/* SEARCH FIX MOBILE ZOOM */
+
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* IMPORTANT MOBILE FIX */
+input, textarea {
+  font-size: 16px !important;
+  -webkit-appearance: none;
+  appearance: none;
+  transform: translateZ(0);
+}
+
+/* SEARCH FIX */
 #search {
   margin-top:6px;
   padding:10px 14px;
@@ -55,17 +71,13 @@ body {
   width:100%;
   max-width:260px;
 
-  font-size:16px; /* 🔥 FIX ZOOM iOS */
-  line-height:1.2;
+  font-size:16px !important;
 
   box-sizing:border-box;
-  -webkit-appearance:none;
-  appearance:none;
-
   outline:none;
 }
 
-/* OPTIONAL: focus state biar enak */
+/* FOCUS SAFETY */
 #search:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
