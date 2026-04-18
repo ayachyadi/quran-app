@@ -14,6 +14,15 @@ let current = {
 };
 
 /* =====================
+   UTILITY (IMPORTANT FIX)
+===================== */
+function closeKeyboard() {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+}
+
+/* =====================
    LOAD LIST
 ===================== */
 async function loadList() {
@@ -33,7 +42,12 @@ function renderHome(list = surahList) {
     const div = document.createElement("div");
     div.className = "surah";
     div.textContent = `${s.nomor}. ${s.nama_latin}`;
-    div.onclick = () => openSurah(s.nomor);
+
+    div.onclick = () => {
+      closeKeyboard(); // 🔥 FIX ZOOM / KEYBOARD STUCK
+      openSurah(s.nomor);
+    };
+
     app.appendChild(div);
   });
 }
@@ -42,6 +56,7 @@ function renderHome(list = surahList) {
    OPEN SURAH
 ===================== */
 async function openSurah(id) {
+  closeKeyboard(); // 🔥 FIX ZOOM / MOBILE VIEWPORT ISSUE
   backBtn.classList.remove("hidden");
 
   const res = await fetch(`${API}/surat/${id}`);
@@ -81,12 +96,11 @@ async function openSurah(id) {
 function toggleAudio(e, surah, ayah) {
   e.stopPropagation();
 
-  const s = String(surah).padStart(3,"0");
-  const a = String(ayah).padStart(3,"0");
+  const s = String(surah).padStart(3, "0");
+  const a = String(ayah).padStart(3, "0");
 
   const url = `https://everyayah.com/data/Alafasy_128kbps/${s}${a}.mp3`;
 
-  // SAME AYAH → TOGGLE
   if (current.surah === surah && current.ayah === ayah) {
     if (player.paused) {
       player.play();
@@ -97,7 +111,6 @@ function toggleAudio(e, surah, ayah) {
     return;
   }
 
-  // NEW AYAH
   player.pause();
   player.currentTime = 0;
 
@@ -109,7 +122,6 @@ function toggleAudio(e, surah, ayah) {
   highlight(document.getElementById(`a${ayah}`));
   updateButtons();
 
-  // AUTO NEXT
   player.onended = () => {
     const next = ayah + 1;
     if (document.getElementById(`a${next}`)) {
@@ -138,7 +150,9 @@ function updateButtons() {
    HIGHLIGHT
 ===================== */
 function highlight(el) {
-  document.querySelectorAll(".ayah").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".ayah").forEach(x =>
+    x.classList.remove("active")
+  );
   el.classList.add("active");
 }
 
@@ -147,6 +161,7 @@ function highlight(el) {
 ===================== */
 searchInput.oninput = e => {
   const q = e.target.value.toLowerCase();
+
   renderHome(
     surahList.filter(s =>
       s.nama_latin.toLowerCase().includes(q)
@@ -155,15 +170,27 @@ searchInput.oninput = e => {
 };
 
 /* =====================
-   NAV
+   NAVIGATION
 ===================== */
 backBtn.onclick = () => {
+  closeKeyboard(); // 🔥 FIX IMPORTANT
   player.pause();
   renderHome();
 };
 
 themeBtn.onclick = () => {
   document.body.classList.toggle("dark");
+};
+
+/* =====================
+   OPTIONAL UX FIX (mobile focus behavior)
+===================== */
+searchInput.onfocus = () => {
+  document.body.style.overflow = "hidden";
+};
+
+searchInput.onblur = () => {
+  document.body.style.overflow = "";
 };
 
 /* INIT */
