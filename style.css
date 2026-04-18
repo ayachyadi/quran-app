@@ -16,6 +16,10 @@ body.dark {
   --border:#1e293b;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin:0;
   font-family:'Manrope', sans-serif;
@@ -33,20 +37,38 @@ body {
   background:var(--card);
 }
 
+/* CENTER */
 .nav-center {
   display:flex;
   flex-direction:column;
   align-items:center;
+  width:100%;
 }
 
-/* SEARCH FIX */
+/* SEARCH FIX MOBILE ZOOM */
 #search {
   margin-top:6px;
-  padding:8px 12px;
+  padding:10px 14px;
   border-radius:999px;
   border:1px solid var(--border);
+
   width:100%;
   max-width:260px;
+
+  font-size:16px; /* 🔥 FIX ZOOM iOS */
+  line-height:1.2;
+
+  box-sizing:border-box;
+  -webkit-appearance:none;
+  appearance:none;
+
+  outline:none;
+}
+
+/* OPTIONAL: focus state biar enak */
+#search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
 }
 
 /* BUTTON */
