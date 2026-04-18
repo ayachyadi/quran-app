@@ -1,3 +1,4 @@
+
 const API = "https://equran.id/api";
 
 const app = document.getElementById("app");
@@ -8,18 +9,14 @@ const themeBtn = document.getElementById("themeBtn");
 let surahList = [];
 const player = new Audio();
 
-let current = {
-  surah: null,
-  ayah: null
-};
+let current = { surah: null, ayah: null };
 
 /* =====================
-   UTILITY (IMPORTANT FIX)
+   HARD RESET VIEW STATE
 ===================== */
-function closeKeyboard() {
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
+function resetUI() {
+  if (document.activeElement) document.activeElement.blur();
+  window.scrollTo(0, 0);
 }
 
 /* =====================
@@ -35,6 +32,8 @@ async function loadList() {
    HOME
 ===================== */
 function renderHome(list = surahList) {
+  resetUI();
+
   app.innerHTML = "";
   backBtn.classList.add("hidden");
 
@@ -44,7 +43,7 @@ function renderHome(list = surahList) {
     div.textContent = `${s.nomor}. ${s.nama_latin}`;
 
     div.onclick = () => {
-      closeKeyboard(); // 🔥 FIX ZOOM / KEYBOARD STUCK
+      resetUI();
       openSurah(s.nomor);
     };
 
@@ -56,7 +55,7 @@ function renderHome(list = surahList) {
    OPEN SURAH
 ===================== */
 async function openSurah(id) {
-  closeKeyboard(); // 🔥 FIX ZOOM / MOBILE VIEWPORT ISSUE
+  resetUI();
   backBtn.classList.remove("hidden");
 
   const res = await fetch(`${API}/surat/${id}`);
@@ -74,12 +73,8 @@ async function openSurah(id) {
     el.innerHTML = `
       <div class="ayah-top">
         <div class="ayah-number">Ayat ${ayah}</div>
-
-        <button class="play-btn" onclick="toggleAudio(event,${id},${ayah})">
-          ▶
-        </button>
+        <button class="play-btn" onclick="toggleAudio(event,${id},${ayah})">▶</button>
       </div>
-
       <div class="arab">${a.ar}</div>
       <div class="latin">${a.tr}</div>
       <div class="translate">${a.idn}</div>
@@ -91,7 +86,7 @@ async function openSurah(id) {
 }
 
 /* =====================
-   AUDIO FIX
+   AUDIO
 ===================== */
 function toggleAudio(e, surah, ayah) {
   e.stopPropagation();
@@ -102,18 +97,13 @@ function toggleAudio(e, surah, ayah) {
   const url = `https://everyayah.com/data/Alafasy_128kbps/${s}${a}.mp3`;
 
   if (current.surah === surah && current.ayah === ayah) {
-    if (player.paused) {
-      player.play();
-    } else {
-      player.pause();
-    }
+    player.paused ? player.play() : player.pause();
     updateButtons();
     return;
   }
 
   player.pause();
   player.currentTime = 0;
-
   player.src = url;
   player.play();
 
@@ -131,33 +121,24 @@ function toggleAudio(e, surah, ayah) {
 }
 
 /* =====================
-   BUTTON STATE
+   UI STATE
 ===================== */
 function updateButtons() {
-  document.querySelectorAll(".play-btn").forEach(btn => {
-    btn.textContent = "▶";
-  });
+  document.querySelectorAll(".play-btn").forEach(b => b.textContent = "▶");
 
   if (current.ayah) {
-    const active = document.querySelector(`#a${current.ayah} .play-btn`);
-    if (active) {
-      active.textContent = player.paused ? "▶" : "⏸";
-    }
+    const el = document.querySelector(`#a${current.ayah} .play-btn`);
+    if (el) el.textContent = player.paused ? "▶" : "⏸";
   }
 }
 
-/* =====================
-   HIGHLIGHT
-===================== */
 function highlight(el) {
-  document.querySelectorAll(".ayah").forEach(x =>
-    x.classList.remove("active")
-  );
+  document.querySelectorAll(".ayah").forEach(x => x.classList.remove("active"));
   el.classList.add("active");
 }
 
 /* =====================
-   SEARCH
+   SEARCH (FIXED NO ZOOM ISSUE)
 ===================== */
 searchInput.oninput = e => {
   const q = e.target.value.toLowerCase();
@@ -167,30 +148,21 @@ searchInput.oninput = e => {
       s.nama_latin.toLowerCase().includes(q)
     )
   );
+
+  resetUI();
 };
 
 /* =====================
-   NAVIGATION
+   NAV
 ===================== */
 backBtn.onclick = () => {
-  closeKeyboard(); // 🔥 FIX IMPORTANT
+  resetUI();
   player.pause();
   renderHome();
 };
 
 themeBtn.onclick = () => {
   document.body.classList.toggle("dark");
-};
-
-/* =====================
-   OPTIONAL UX FIX (mobile focus behavior)
-===================== */
-searchInput.onfocus = () => {
-  document.body.style.overflow = "hidden";
-};
-
-searchInput.onblur = () => {
-  document.body.style.overflow = "";
 };
 
 /* INIT */
